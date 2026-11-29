@@ -10,8 +10,8 @@ public class Course implements Comparable<Course> {
     public String building;
     public int capacity;
     public int minGpa;
-    public CourseHeap enrolled;
-    public CourseHeap waiting;
+    public Heap<Application> enrolled;
+    public Heap<Application> waiting;
 
     private String toDept(String code){
         int i=0;
@@ -45,8 +45,8 @@ public class Course implements Comparable<Course> {
         this.building = building;
         this.startMin = parseTime(start);
         this.endMin = parseTime(end);
-        this.enrolled = new CourseHeap(false); // Min-heap: weakest enrolled at top
-        this.waiting = new CourseHeap(true);   // Max-heap: strongest waiting at top
+        this.enrolled = new Heap<>(false); // Min-heap: weakest enrolled at top
+        this.waiting = new Heap<>(true);   // Max-heap: strongest waiting at top
     }
 
     @Override

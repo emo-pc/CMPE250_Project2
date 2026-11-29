@@ -1,10 +1,9 @@
-public class Application {
+public class Application extends HeapItem<Application> {
     public Student student;
     public Course course;
     public int score;
     public int timestamp;
     public boolean isEnrolled;
-    public int heapIndex;
 
     public Application(Student student, Course course, int timestamp) {
         this.student = student;
@@ -17,9 +16,15 @@ public class Application {
     }
 
     public boolean compare(Application other) {
-        if (this.score!=other.score) {
-            return this.score>other.score;
+        if (this.score != other.score) {
+            return this.score > other.score;
         }
-        return this.timestamp<other.timestamp;
+        return this.timestamp < other.timestamp;
+    }
+
+    @Override
+    public int compareTo(Application other) {
+        if (this == other) return 0;
+        return this.compare(other) ? 1 : -1;
     }
 }

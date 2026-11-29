@@ -23,6 +23,8 @@ public class Main {
     static HashTable<Course> courses = new HashTable<>(10007);
     static ArrayList<Student> allStudents = new ArrayList<>();
     static ArrayList<Course> allCourses = new ArrayList<>();
+    static Graph graph = new Graph();
+    static int currentPhase = 1;
     static int appCount = 0;
 
     public static void main(String[] args) throws IOException {
@@ -32,6 +34,7 @@ public class Main {
         }
 
         int phase = Integer.parseInt(args[0]);
+        currentPhase = phase;
         String inputFile;
         String outputFile;
 
@@ -116,8 +119,7 @@ public class Main {
             String nodeA = p[0];
             String nodeB = p[1];
             int minutes = Integer.parseInt(p[2]);
-            // TODO: store the path between nodeA and nodeB
-
+            graph.addEdge(nodeA, nodeB, minutes);
         }
         reader.close();
     }
@@ -179,6 +181,20 @@ public class Main {
         }
         if (next!=null&&next.startMin<course.endMin) {
             return studentId+" rejected from "+courseCode+": time conflict with "+next.code+".";
+        }
+        if (currentPhase == 2) {
+            if (previous != null) {
+                int distPrev = graph.getDistance(previous.building, course.building);
+                if (distPrev == -1 || distPrev > course.startMin - previous.endMin) {
+                    return studentId + " rejected from " + courseCode + ": cannot reach on time.";
+                }
+            }
+            if (next != null) {
+                int distNext = graph.getDistance(course.building, next.building);
+                if (distNext == -1 || distNext > next.startMin - course.endMin) {
+                    return studentId + " rejected from " + courseCode + ": cannot reach on time.";
+                }
+            }
         }
         appCount++;
         Application app=new Application(student,course,appCount);
@@ -272,7 +288,6 @@ public class Main {
     }
 
     static String getCourse(String courseCode) {
-        // TODO
         Course course=courses.get(courseCode);
         if (course == null) {return "ERROR";}
         StringBuilder sb=new StringBuilder();
@@ -281,11 +296,12 @@ public class Main {
         sb.append("Enrolled:");
         if (course.enrolled.isEmpty()){sb.append(" none");}
         else {
-            Application[] enr=course.enrolled.getSortedArray();
-            for (int i=0;i<enr.length;i++){
-                Student student=enr[i].student;
-                sb.append(" "+student.id+" ("+enr[i].score+")");
-                if (i!=enr.length-1){
+            ArrayList<Application> enr=course.enrolled.toList();
+            if (enr.size() > 1) quickSort(enr, 0, enr.size() - 1);
+            for (int i=enr.size()-1;i>=0;i--){
+                Student student=enr.get(i).student;
+                sb.append(" "+student.id+" ("+enr.get(i).score+")");
+                if (i!=0){
                     sb.append(",");
                 }
             }
@@ -294,11 +310,12 @@ public class Main {
         sb.append("Waiting:");
         if (course.waiting.isEmpty()){sb.append(" none");}
         else {
-            Application[] wai=course.waiting.getSortedArray();
-            for (int i=0;i<wai.length;i++){
-                Student student=wai[i].student;
-                sb.append(" "+student.id+" ("+wai[i].score+")");
-                if (i!=wai.length-1){
+            ArrayList<Application> wai=course.waiting.toList();
+            if (wai.size() > 1) quickSort(wai, 0, wai.size() - 1);
+            for (int i=wai.size()-1;i>=0;i--){
+                Student student=wai.get(i).student;
+                sb.append(" "+student.id+" ("+wai.get(i).score+")");
+                if (i!=0){
                     sb.append(",");
                 }
             }
@@ -370,7 +387,10 @@ public class Main {
         if (phase == 1) {
             return "ERROR";
         }
-        // TODO
-        return "";
+        int dist = graph.getDistance(nodeA, nodeB);
+        if (dist == -1) {
+            return "Cannot reach " + nodeB + " from " + nodeA + ".";
+        }
+        return "Shortest walk from " + nodeA + " to " + nodeB + " is " + dist + " minutes.";
     }
 }
