@@ -19,10 +19,10 @@ public class Student implements Comparable<Student> {
         this.schedule = new ArrayList<>();
     }
 
-    // Finds existing application for a course in the student's active schedule
-    public Application findApplication(String courseCode) {
-        for (int i = 0; i < schedule.size(); i++) {
-            Application app = schedule.get(i);
+    //Inside the schedule, finds the wanted app
+    public Application findApp(String courseCode) {
+        for (int i=0;i<schedule.size();i++) {
+            Application app=schedule.get(i);
             if (app.course.code.equals(courseCode)) {
                 return app;
             }
@@ -30,18 +30,17 @@ public class Student implements Comparable<Student> {
         return null;
     }
 
-    // Inserts an application into the schedule keeping chronological order (dayIndex, then startMin)
+    //Insertion of an app chronologically
     public void addToSchedule(Application app) {
-        int i = 0;
-        while (i < schedule.size()) {
-            Course c = schedule.get(i).course;
-            if (c.dayIndex > app.course.dayIndex ||
-                (c.dayIndex == app.course.dayIndex && c.startMin > app.course.startMin)) {
+        int i=0;
+        while (i<schedule.size()) {
+            Course course =schedule.get(i).course;
+            if (course.dayIndex>app.course.dayIndex||(course.dayIndex==app.course.dayIndex&&course.startMin>app.course.startMin)) {
                 break;
             }
             i++;
         }
-        schedule.add(i, app);
+        schedule.add(i,app);
     }
 
     public void removeFromSchedule(Application app) {

@@ -117,6 +117,7 @@ public class Main {
             String nodeB = p[1];
             int minutes = Integer.parseInt(p[2]);
             // TODO: store the path between nodeA and nodeB
+
         }
         reader.close();
     }
@@ -154,7 +155,7 @@ public class Main {
         Student student = students.get(studentId);
         Course course = courses.get(courseCode);
         if (student == null||course == null) {return "ERROR";}
-        if (student.findApplication(courseCode)!=null) {
+        if (student.findApp(courseCode)!=null) {
             return studentId+" rejected from "+courseCode+": already applied.";
         }
         if (student.gpa<course.minGpa){
@@ -210,7 +211,7 @@ public class Main {
         Student student = students.get(studentId);
         Course course = courses.get(courseCode);
         if (student == null||course == null) {return "ERROR";}
-        Application app=student.findApplication(courseCode);
+        Application app=student.findApp(courseCode);
         if (app==null) {
             return studentId + " is not registered or waiting for " + courseCode + ".";
         }
@@ -235,7 +236,7 @@ public class Main {
         Student student = students.get(studentId);
         Course course = courses.get(courseCode);
         if (student == null||course == null) {return "ERROR";}
-        Application app=student.findApplication(courseCode);
+        Application app=student.findApp(courseCode);
         if (app==null) {return studentId+" has no application for "+courseCode+".";}
         if (app.isEnrolled==true){
             return studentId+" is enrolled in "+courseCode+".";
@@ -306,57 +307,59 @@ public class Main {
     }
 
     static <T extends Comparable<T>> void quickSort(ArrayList<T> list, int left, int right) {
-        if (left >= right) return;
-        T pivot = list.get((left + right) / 2);
-        int i = left;
-        int j = right;
-        while (i <= j) {
-            while (list.get(i).compareTo(pivot) < 0) i++;
-            while (pivot.compareTo(list.get(j)) < 0) j--;
-            if (i <= j) {
-                T temp = list.get(i);
-                list.set(i, list.get(j));
-                list.set(j, temp);
+        if (left>=right) return;
+        T pivot=list.get((left+right)/2);
+        int i=left;
+        int j=right;
+        while (i<=j) {
+            while (list.get(i).compareTo(pivot)<0) i++;
+            while (pivot.compareTo(list.get(j))<0) j--;
+            if (i<=j) {
+                T temp=list.get(i);
+                list.set(i,list.get(j));
+                list.set(j,temp);
                 i++;
                 j--;
             }
         }
-        if (left < j) quickSort(list, left, j);
-        if (i < right) quickSort(list, i, right);
+        if (left<j) quickSort(list,left,j);
+        if (i<right) quickSort(list,i,right);
     }
 
     static String courseOccupancy() {
-        if (allCourses.size() > 1) {
-            quickSort(allCourses, 0, allCourses.size() - 1);
+        if (allCourses.size()>1) {
+            quickSort(allCourses,0,allCourses.size()-1);
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb=new StringBuilder();
         sb.append("Course occupancy:");
-        for (int i = 0; i < allCourses.size(); i++) {
-            Course c = allCourses.get(i);
-            sb.append("\n- ").append(c.code).append(": ")
-              .append(c.enrolled.size).append("/").append(c.capacity)
-              .append(" (waiting: ").append(c.waiting.size).append(")");
+        for (int i=0;i<allCourses.size();i++) {
+            Course course =allCourses.get(i);
+            sb.append("\n- "+ course.code+": ");
+            sb.append(course.enrolled.size+"/"+course.capacity);
+            sb.append(" (waiting: ").append(course.waiting.size).append(")");
         }
         return sb.toString();
     }
 
     static String studentRegistration() {
-        if (allStudents.size() > 1) {
-            quickSort(allStudents, 0, allStudents.size() - 1);
+        if (allStudents.size()>1) {
+            quickSort(allStudents,0,allStudents.size()-1);
         }
         StringBuilder sb = new StringBuilder();
         sb.append("Student registrations:");
-        for (int i = 0; i < allStudents.size(); i++) {
-            Student s = allStudents.get(i);
-            sb.append("\n- ").append(s.id).append(": ");
-            if (s.schedule.isEmpty()) {
+        for (int i=0;i<allStudents.size();i++) {
+            Student student = allStudents.get(i);
+            sb.append("\n- "+student.id+": ");
+            if (student.schedule.isEmpty()) {
                 sb.append("none");
             } else {
-                for (int j = 0; j < s.schedule.size(); j++) {
-                    if (j > 0) sb.append(", ");
-                    Application app = s.schedule.get(j);
-                    String status = app.isEnrolled ? "ENROLLED" : "WAITING";
-                    sb.append(app.course.code).append(" (").append(status).append(")");
+                for (int j=0;j<student.schedule.size();j++) {
+                    if (j>0) {sb.append(", ");}
+                    Application app=student.schedule.get(j);
+                    String status;
+                    if (app.isEnrolled) {status= "ENROLLED" ;}
+                    else status="WAITING";
+                    sb.append(app.course.code+" ("+status+")");
                 }
             }
         }

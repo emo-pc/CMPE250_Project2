@@ -51,10 +51,11 @@ public class Course implements Comparable<Course> {
 
     @Override
     public int compareTo(Course other) {
-        long lhs = (long) this.enrolled.size * other.capacity;
-        long rhs = (long) other.enrolled.size * this.capacity;
-        if (lhs != rhs) {
-            return lhs > rhs ? -1 : 1;
+        long lhs=(long)this.enrolled.size*other.capacity;
+        long rhs=(long)other.enrolled.size*this.capacity;
+        if (lhs!=rhs) {
+            if (lhs>rhs){return -1;}
+            else {return 1;}
         }
         return this.code.compareTo(other.code);
     }

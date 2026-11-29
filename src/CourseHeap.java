@@ -128,12 +128,12 @@ public class CourseHeap {
     }
 
     public Application[] getSortedArray() {
-        Application[] arr = new Application[size];
-        for (int i = 0; i < size; i++) {
-            arr[i] = heap[i + 1];
+        Application[] arr=new Application[size];
+        for (int i=0;i<size;i++) {
+            arr[i]=heap[i+1];
         }
-        if (size > 1) {
-            quickSort(arr, 0, size - 1);
+        if (size>1) {
+            quickSort(arr,0,size-1);
         }
         return arr;
     }

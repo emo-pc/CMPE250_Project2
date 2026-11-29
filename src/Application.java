@@ -16,11 +16,10 @@ public class Application {
         this.heapIndex = -1;
     }
 
-    // Checks if this application has higher priority than another application
     public boolean compare(Application other) {
-        if (this.score != other.score) {
-            return this.score > other.score;
+        if (this.score!=other.score) {
+            return this.score>other.score;
         }
-        return this.timestamp < other.timestamp;
+        return this.timestamp<other.timestamp;
     }
 }
