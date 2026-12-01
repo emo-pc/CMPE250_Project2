@@ -1,9 +1,9 @@
 import java.util.ArrayList;
-
+//Generic Heap class
 public class Heap<T extends HeapItem<T>> {
     public Object[] heap;
     public int size;
-    private boolean isMaxHeap;
+    private boolean isMaxHeap;//true if max heap, false if minheap
 
     public Heap(boolean isMaxHeap) {
         this.heap = new Object[16];
@@ -20,11 +20,13 @@ public class Heap<T extends HeapItem<T>> {
         return (T) heap[index];
     }
 
+    //return element at the root
     public T peek() {
         if (size == 0) return null;
         return getAt(1);
     }
 
+    //which one has a priority according to type of heap
     private boolean higherPriority(T a, T b) {
         if (isMaxHeap) {
             return a.compareTo(b) > 0;
@@ -33,13 +35,14 @@ public class Heap<T extends HeapItem<T>> {
         }
     }
 
+    //resize to prevent overflow
     private void ensureCapacity() {
-        if (size + 1 >= heap.length) {
-            Object[] newHeap = new Object[heap.length * 2];
-            for (int i = 1; i <= size; i++) {
-                newHeap[i] = heap[i];
+        if (size+1>=heap.length) {
+            Object[] newHeap=new Object[heap.length*2];
+            for (int i=1;i<=size;i++){
+                newHeap[i]=heap[i];
             }
-            heap = newHeap;
+            heap=newHeap;
         }
     }
 
@@ -53,11 +56,11 @@ public class Heap<T extends HeapItem<T>> {
     }
 
     public void percolateUp(int idx) {
-        while (idx > 1) {
-            int parent = idx / 2;
-            if (higherPriority(getAt(idx), getAt(parent))) {
-                swap(idx, parent);
-                idx = parent;
+        while (idx>1) {
+            int parent=idx/2;
+            if (higherPriority(getAt(idx),getAt(parent))) {
+                swap(idx,parent);
+                idx=parent;
             } else {
                 break;
             }
@@ -65,16 +68,16 @@ public class Heap<T extends HeapItem<T>> {
     }
 
     public void percolateDown(int idx) {
-        while (2 * idx <= size) {
-            int left = 2 * idx;
-            int right = left + 1;
-            int best = left;
-            if (right <= size && higherPriority(getAt(right), getAt(left))) {
-                best = right;
+        while (2*idx<=size) {
+            int left=2*idx;
+            int right=left+1;
+            int best=left;
+            if (right<=size&&higherPriority(getAt(right),getAt(left))) {
+                best=right;
             }
-            if (higherPriority(getAt(best), getAt(idx))) {
-                swap(idx, best);
-                idx = best;
+            if (higherPriority(getAt(best),getAt(idx))) {
+                swap(idx,best);
+                idx=best;
             } else {
                 break;
             }
@@ -84,29 +87,29 @@ public class Heap<T extends HeapItem<T>> {
     public void add(T item) {
         ensureCapacity();
         size++;
-        heap[size] = item;
-        item.heapIndex = size;
+        heap[size]=item;
+        item.heapIndex=size;
         percolateUp(size);
     }
 
     private T removeAt(int index) {
-        T removed = getAt(index);
-        T last = getAt(size);
-        heap[size] = null;
+        T removed=getAt(index);
+        T last=getAt(size);
+        heap[size]=null;
         size--;
-        if (index <= size) {
-            heap[index] = last;
-            last.heapIndex = index;
+        if (index<=size) {
+            heap[index]=last;
+            last.heapIndex=index;
             percolateUp(index);
             percolateDown(index);
         }
-        removed.heapIndex = -1;
+        removed.heapIndex=-1;
         return removed;
     }
 
     public void remove(T item) {
-        int idx = item.heapIndex;
-        if (idx >= 1 && idx <= size && heap[idx] == item) {
+        int idx=item.heapIndex;
+        if (idx>=1&&idx<=size&&heap[idx]==item) {
             removeAt(idx);
         }
     }

@@ -13,6 +13,7 @@ public class Course implements Comparable<Course> {
     public Heap<Application> enrolled;
     public Heap<Application> waiting;
 
+    //dept of the course
     private String toDept(String code){
         int i=0;
         while(i<code.length()&&!Character.isDigit(code.charAt(i))) {
@@ -21,6 +22,7 @@ public class Course implements Comparable<Course> {
         return code.substring(0, i);
     }
 
+    //time as an index
     private int parseTime(String time){
         int hour=Integer.parseInt(time.substring(0,2));
         int minute=Integer.parseInt(time.substring(3,5));

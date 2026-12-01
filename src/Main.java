@@ -248,10 +248,10 @@ public class Main {
     }
 
     static String getRegistrationStatus(String studentId, String courseCode) {
-        // TODO
-        Student student = students.get(studentId);
         Course course = courses.get(courseCode);
-        if (student == null||course == null) {return "ERROR";}
+        if (course == null) {return "ERROR";}
+        Student student = students.get(studentId);
+        if (student == null) {return studentId+" has no application for "+courseCode+".";}
         Application app=student.findApp(courseCode);
         if (app==null) {return studentId+" has no application for "+courseCode+".";}
         if (app.isEnrolled==true){

@@ -47,6 +47,7 @@ public class Student implements Comparable<Student> {
         schedule.remove(app);
     }
 
+    //Compare method according to id
     @Override
     public int compareTo(Student other) {
         return this.id.compareTo(other.id);
