@@ -51,6 +51,7 @@ public class Course implements Comparable<Course> {
         this.waiting = new Heap<>(true);   // Max-heap: strongest waiting at top
     }
 
+    //for quicksort
     @Override
     public int compareTo(Course other) {
         long lhs=(long)this.enrolled.size*other.capacity;

@@ -87,6 +87,7 @@ public class Graph {
         minHeap.add(nodes[source]);
 
         while (!minHeap.isEmpty()) {
+            //polling the node with min dist from src
             Node current=minHeap.poll();
             int u=current.id;
             int d=current.dist;

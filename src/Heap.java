@@ -30,7 +30,8 @@ public class Heap<T extends HeapItem<T>> {
     private boolean higherPriority(T a, T b) {
         if (isMaxHeap) {
             return a.compareTo(b) > 0;
-        } else {
+        }
+        else {
             return a.compareTo(b) < 0;
         }
     }
@@ -58,10 +59,12 @@ public class Heap<T extends HeapItem<T>> {
     public void percolateUp(int idx) {
         while (idx>1) {
             int parent=idx/2;
+            //if el at idx has higher priority than parent -> swap
             if (higherPriority(getAt(idx),getAt(parent))) {
                 swap(idx,parent);
                 idx=parent;
-            } else {
+            }
+            else {
                 break;
             }
         }
@@ -72,34 +75,42 @@ public class Heap<T extends HeapItem<T>> {
             int left=2*idx;
             int right=left+1;
             int best=left;
+            //if right has higher priority than left then consider right
             if (right<=size&&higherPriority(getAt(right),getAt(left))) {
                 best=right;
             }
+            //if best(prior child) has higher priority -> swap
             if (higherPriority(getAt(best),getAt(idx))) {
                 swap(idx,best);
                 idx=best;
-            } else {
+            }
+            else {
                 break;
             }
         }
     }
 
     public void add(T item) {
+        //add to the last idx of array
         ensureCapacity();
         size++;
         heap[size]=item;
         item.heapIndex=size;
+        //then percolate up
         percolateUp(size);
     }
 
+    //removes from index
     private T removeAt(int index) {
         T removed=getAt(index);
         T last=getAt(size);
         heap[size]=null;
         size--;
+        //put last el in heap to idx of removed
         if (index<=size) {
             heap[index]=last;
             last.heapIndex=index;
+            //then check up and down
             percolateUp(index);
             percolateDown(index);
         }
@@ -107,6 +118,7 @@ public class Heap<T extends HeapItem<T>> {
         return removed;
     }
 
+    //removes from element
     public void remove(T item) {
         int idx=item.heapIndex;
         if (idx>=1&&idx<=size&&heap[idx]==item) {
@@ -114,6 +126,7 @@ public class Heap<T extends HeapItem<T>> {
         }
     }
 
+    //delete-Max-Min
     public T poll() {
         if (size == 0) return null;
         return removeAt(1);

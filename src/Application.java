@@ -15,6 +15,7 @@ public class Application extends HeapItem<Application> {
         this.heapIndex = -1;
     }
 
+    //comparison according to score
     public boolean compare(Application other) {
         if (this.score != other.score) {
             return this.score > other.score;
@@ -22,6 +23,7 @@ public class Application extends HeapItem<Application> {
         return this.timestamp < other.timestamp;
     }
 
+    //for quicksort
     @Override
     public int compareTo(Application other) {
         if (this == other) return 0;

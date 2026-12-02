@@ -19,8 +19,8 @@ import java.util.ArrayList;
  * Reminder: java.util.ArrayList is the only class you may use from java.util.
  */
 public class Main {
-    static HashTable<Student> students = new HashTable<>(100003);
-    static HashTable<Course> courses = new HashTable<>(10007);
+    static HashTable<Student> students = new HashTable<>(100003);//Id-Student dict
+    static HashTable<Course> courses = new HashTable<>(10007);//Code-Course dict
     static ArrayList<Student> allStudents = new ArrayList<>();
     static ArrayList<Course> allCourses = new ArrayList<>();
     static Graph graph = new Graph();
@@ -135,6 +135,7 @@ public class Main {
             return "Student "+id+" already exists.";
         }
         Student student = new Student(id, name, surname, department, year, gpa);
+        //inserting to hashTable and arrayList
         students.put(id, student);
         allStudents.add(student);
         return "Student "+name+" "+surname+" ("+id+") added.";
@@ -146,6 +147,7 @@ public class Main {
         if (courses.get(code)!=null) {
             return "Course "+code+" already exists.";
         }
+        //inserting to hashTable and arrayList
         Course course=new Course(code,capacity,minGpa,day,start,end,building);
         courses.put(code, course);
         allCourses.add(course);
@@ -154,8 +156,10 @@ public class Main {
 
     static String apply(String studentId, String courseCode) {
         // TODO
+        //getting student and course
         Student student = students.get(studentId);
         Course course = courses.get(courseCode);
+        //error cases
         if (student == null||course == null) {return "ERROR";}
         if (student.findApp(courseCode)!=null) {
             return studentId+" rejected from "+courseCode+": already applied.";
@@ -167,6 +171,7 @@ public class Main {
         Course next=null;
         for (int i=0;i<student.schedule.size();i++) {
             Course other=student.schedule.get(i).course;
+            //getting previous and next if there exists day conflict
             if (other.dayIndex==course.dayIndex) {
                 if (other.startMin<= course.startMin){
                     previous=other;
@@ -176,36 +181,47 @@ public class Main {
                 }
             }
         }
+        //if day conflict checking start-end conflict
         if (previous!=null&&previous.endMin>course.startMin) {
             return studentId+" rejected from "+courseCode+": time conflict with "+previous.code+".";
         }
         if (next!=null&&next.startMin<course.endMin) {
             return studentId+" rejected from "+courseCode+": time conflict with "+next.code+".";
         }
-        if (currentPhase == 2) {
-            if (previous != null) {
-                int distPrev = graph.getDistance(previous.building, course.building);
-                if (distPrev == -1 || distPrev > course.startMin - previous.endMin) {
-                    return studentId + " rejected from " + courseCode + ": cannot reach on time.";
+        //for phase 2 checking time conflict with the minutes that takes going from one building to another
+        if (currentPhase==2) {
+            if (previous!=null) {
+                //minute between previous and the course
+                int distPrev=graph.getDistance(previous.building,course.building);
+                //if there is no path between buildings or time conflict -> reject
+                if (distPrev==-1||distPrev>course.startMin-previous.endMin) {
+                    return studentId+" rejected from "+courseCode+": cannot reach on time.";
                 }
             }
-            if (next != null) {
-                int distNext = graph.getDistance(course.building, next.building);
-                if (distNext == -1 || distNext > next.startMin - course.endMin) {
-                    return studentId + " rejected from " + courseCode + ": cannot reach on time.";
+            if (next!=null) {
+                //minute between next and the course
+                int distNext=graph.getDistance(course.building,next.building);
+                //if there is no path between buildings or time conflict -> reject
+                if (distNext==-1||distNext>next.startMin-course.endMin) {
+                    return studentId+" rejected from "+courseCode+": cannot reach on time.";
                 }
             }
         }
+        //arrangements
         appCount++;
         Application app=new Application(student,course,appCount);
         student.addToSchedule(app);
+        //if there is space in course quota -> enroll stdnt
         if (course.enrolled.size<course.capacity){
             app.isEnrolled=true;
             course.enrolled.add(app);
             return studentId+" enrolled in "+courseCode+".";
         }
+        //if quota is full -> check enrolled stdnts and then enroll or put to waiting list
         else{
+            //weakest application among enrolled students
             Application weakest=course.enrolled.peek();
+            //if this app has higher score than the weakest app -> enroll stdnt, remove weakest
             if (app.compare(weakest)){
                 course.enrolled.poll();
                 weakest.isEnrolled=false;
@@ -214,6 +230,7 @@ public class Main {
                 course.enrolled.add(app);
                 return studentId + " enrolled in " + courseCode + ", " + weakest.student.id + " moved to waiting list.";
             }
+            //else add stdnt to waiting list
             else{
                 app.isEnrolled=false;
                 course.waiting.add(app);
@@ -226,15 +243,18 @@ public class Main {
         // TODO
         Student student = students.get(studentId);
         Course course = courses.get(courseCode);
+        //error cases
         if (student == null||course == null) {return "ERROR";}
         Application app=student.findApp(courseCode);
         if (app==null) {
             return studentId + " is not registered or waiting for " + courseCode + ".";
         }
+        //arrangements
         student.removeFromSchedule(app);
         if (app.isEnrolled==true){
             app.isEnrolled=false;
             course.enrolled.remove(app);
+            //put to course the strongest instead of this stdnt
             if (!course.waiting.isEmpty()) {
                 Application strongest = course.waiting.poll();
                 strongest.isEnrolled=true;
@@ -267,6 +287,7 @@ public class Main {
         if (student.schedule.isEmpty()){
             return "Schedule of " + student.id + " (" + student.name + " " + student.surname + "): empty.";
         }
+        //arrangements
         StringBuilder sb=new StringBuilder();
         sb.append("Schedule of ");
         sb.append(student.id);
@@ -287,9 +308,37 @@ public class Main {
         return sb.toString();
     }
 
+    //generic quicksort for Comparable objects
+    static <T extends Comparable<T>> void quickSort(ArrayList<T> list, int left, int right) {
+        if (left>=right) return;
+        //since we are sorting mostly heaps it is ok to choose mid element instead of median of three
+        T pivot=list.get((left+right)/2);
+        int i=left;
+        int j=right;
+        //while i and j not crossed
+        while (i<=j) {
+            //i-> idx of el greater than pivot
+            while (list.get(i).compareTo(pivot)<0) i++;
+            //j-> idx of el less than pivot
+            while (pivot.compareTo(list.get(j))<0) j--;
+            //if not crossed then swap them
+            if (i<=j) {
+                T temp=list.get(i);
+                list.set(i,list.get(j));
+                list.set(j,temp);
+                i++;
+                j--;
+            }
+        }
+        //recursively sort left and right
+        if (left<j) quickSort(list,left,j);
+        if (i<right) quickSort(list,i,right);
+    }
+
     static String getCourse(String courseCode) {
         Course course=courses.get(courseCode);
         if (course == null) {return "ERROR";}
+        //arrangements
         StringBuilder sb=new StringBuilder();
         sb.append("Roster for "+course.code+" ("+course.enrolled.size);
         sb.append("/"+course.capacity+"):\n");
@@ -323,30 +372,13 @@ public class Main {
         return sb.toString();
     }
 
-    static <T extends Comparable<T>> void quickSort(ArrayList<T> list, int left, int right) {
-        if (left>=right) return;
-        T pivot=list.get((left+right)/2);
-        int i=left;
-        int j=right;
-        while (i<=j) {
-            while (list.get(i).compareTo(pivot)<0) i++;
-            while (pivot.compareTo(list.get(j))<0) j--;
-            if (i<=j) {
-                T temp=list.get(i);
-                list.set(i,list.get(j));
-                list.set(j,temp);
-                i++;
-                j--;
-            }
-        }
-        if (left<j) quickSort(list,left,j);
-        if (i<right) quickSort(list,i,right);
-    }
+
 
     static String courseOccupancy() {
         if (allCourses.size()>1) {
             quickSort(allCourses,0,allCourses.size()-1);
         }
+        //arrangements
         StringBuilder sb=new StringBuilder();
         sb.append("Course occupancy:");
         for (int i=0;i<allCourses.size();i++) {
@@ -362,6 +394,7 @@ public class Main {
         if (allStudents.size()>1) {
             quickSort(allStudents,0,allStudents.size()-1);
         }
+        //arrangements
         StringBuilder sb = new StringBuilder();
         sb.append("Student registrations:");
         for (int i=0;i<allStudents.size();i++) {
@@ -384,13 +417,14 @@ public class Main {
     }
 
     static String route(int phase, String nodeA, String nodeB) {
-        if (phase == 1) {
+        //in case
+        if (phase==1) {
             return "ERROR";
         }
-        int dist = graph.getDistance(nodeA, nodeB);
-        if (dist == -1) {
-            return "Cannot reach " + nodeB + " from " + nodeA + ".";
+        int dist=graph.getDistance(nodeA, nodeB);
+        if (dist==-1) {
+            return "Cannot reach "+nodeB+" from "+nodeA+".";
         }
-        return "Shortest walk from " + nodeA + " to " + nodeB + " is " + dist + " minutes.";
+        return "Shortest walk from "+nodeA+" to "+nodeB+" is "+dist+" minutes.";
     }
 }
